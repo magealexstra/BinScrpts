@@ -1,8 +1,8 @@
 [Unit]
-Description=Run the Verdant Archive backup nightly at 03:00
+Description=Run the Verdant Archive backup nightly at midnight US Central
 
 [Timer]
-OnCalendar=*-*-* 03:00:00
+OnCalendar=*-*-* 00:00:00 America/Chicago
 RandomizedDelaySec=10m
 Persistent=true
 

@@ -41,7 +41,7 @@ UPS power-loss protocol built on NUT. Run `sudo Aegis/install-aegis.sh` to insta
 `vpn_heartbeat.sh` - runs inside the `netshoot` container on the Gluetun network; pings public resolvers and pushes a heartbeat to Uptime Kuma every 2 minutes. Writes the exit-IP info to `$STATE_DIR/logs/vpn_status.json`.
 
 ### ArchiveBackup (server)
-`archive_backup.sh` - nightly backup to the BTRFS vault drive, run as root by `archive-backup.timer` (03:00, catches up after downtime). Steps:
+`archive_backup.sh` - nightly backup to the BTRFS vault drive, run as root by `archive-backup.timer` (midnight America/Chicago, catches up after downtime). Steps:
 1. `pg_dumpall` of each container in `BACKUP_PG_CONTAINERS`.
 2. Online backup of every SQLite database under AppData.
 3. rsync mirrors of AppData, `HEIMR_DIR`, `/etc`, `/usr/local/bin` and crontabs into `Backups/Latest/`.
