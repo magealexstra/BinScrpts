@@ -54,6 +54,14 @@ Aborts if the vault or a source is not mounted. Logs PASS or FAIL per step, exit
 
 Restore: copy from `Backups/Latest/` (or a dated snapshot) back into place; for databases prefer the files under `Latest/Dumps/`.
 
+### LidarrRelogin (server)
+`lidarr_relogin.sh` - restarts the `lidarr` container whenever `gluetun` or `qbittorrent` has started more recently than Lidarr. Lidarr 3.1 has no qBittorrent API-key option, so after a gluetun stack restart (for example a nightly Watchtower update) it keeps a stale session and floods qBittorrent with new ones until restarted. Run every 15 minutes by `lidarr-relogin.timer`; a no-op unless a restart is needed. `--dry-run` reports without restarting. No configuration. Install with:
+
+    sudo install -m 644 LidarrRelogin/lidarr-relogin.service LidarrRelogin/lidarr-relogin.timer /etc/systemd/system/
+    sudo systemctl daemon-reload && sudo systemctl enable --now lidarr-relogin.timer
+
+Remove it once Lidarr can authenticate to qBittorrent with an API key.
+
 ## Configuration
 
 Machine-specific values (install paths, trash and backup folders, log file, drive mounts, network interface) are read from a gitignored `.env` in the repo root. Copy `.env.example` to `.env` and adjust it. Every variable is optional; scripts fall back to `$HOME`-relative defaults. The server scripts (Aegis, VpnHeartbeat, ArchiveBackup) are the exception: their variables are required and the script exits naming any that are missing. Scripts resolve the `.env` from their real path, so it works through symlinks.

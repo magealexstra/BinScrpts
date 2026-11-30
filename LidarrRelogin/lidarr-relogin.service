@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart Lidarr after the gluetun stack restarts (stale qBittorrent session workaround)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/Heimr/Verdand/the_scriptorium/BinScrpts/LidarrRelogin/lidarr_relogin.sh

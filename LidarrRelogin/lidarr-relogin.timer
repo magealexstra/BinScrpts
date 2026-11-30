@@ -1,0 +1,9 @@
+[Unit]
+Description=Check every 15 minutes whether Lidarr needs a restart after a gluetun stack restart
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target
