@@ -62,6 +62,12 @@ Restore: copy from `Backups/Latest/` (or a dated snapshot) back into place; for 
 
 Remove it once Lidarr can authenticate to qBittorrent with an API key.
 
+### IcarusRestart (server)
+`icarus_restart.sh` - recreates the Icarus dedicated server container from its compose file once a night, unless players are connected. It asks the server for its player count with a Steam query: with players on it does nothing; when the server is empty, or does not answer at all, it runs `docker compose up -d --force-recreate` for that one service. The restart clears the memory and tick-rate drift of a long-running Unreal server, lets the image update the game, and applies anything staged in the compose file. Run at 05:00 by `icarus-restart.timer`. `--dry-run` reports without restarting. Requires `ICARUS_COMPOSE_FILE` in `.env`; `ICARUS_SERVICE`, `ICARUS_QUERY_HOST` and `ICARUS_QUERY_PORT` are optional. Install with:
+
+    sudo install -m 644 IcarusRestart/icarus-restart.service IcarusRestart/icarus-restart.timer /etc/systemd/system/
+    sudo systemctl daemon-reload && sudo systemctl enable --now icarus-restart.timer
+
 ## Configuration
 
 Machine-specific values (install paths, trash and backup folders, log file, drive mounts, network interface) are read from a gitignored `.env` in the repo root. Copy `.env.example` to `.env` and adjust it. Every variable is optional; scripts fall back to `$HOME`-relative defaults. The server scripts (Aegis, VpnHeartbeat, ArchiveBackup) are the exception: their variables are required and the script exits naming any that are missing. Scripts resolve the `.env` from their real path, so it works through symlinks.

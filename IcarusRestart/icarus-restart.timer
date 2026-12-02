@@ -1,0 +1,8 @@
+[Unit]
+Description=Nightly Icarus dedicated server restart (05:00 local, skipped while players are connected)
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+
+[Install]
+WantedBy=timers.target

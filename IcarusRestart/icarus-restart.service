@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart the Icarus dedicated server when nobody is playing
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/Heimr/Verdand/the_scriptorium/BinScrpts/IcarusRestart/icarus_restart.sh
