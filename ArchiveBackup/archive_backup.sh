@@ -163,10 +163,23 @@ mirror() {
     fi
 }
 
+# Game servers: keep worlds and config, skip the game binaries (steamcmd downloads them again).
+# Icarus keeps its worlds in icarus/data, apart from the binaries. Enshrouded keeps everything under
+# enshrouded/game, so only its config, world and the image's own save zips are let through.
+GAME_SERVER_FILTERS=(
+    --exclude='/icarus/game/'
+    --include='/enshrouded/game/server/'
+    --exclude='/enshrouded/game/*'
+    --include='/enshrouded/game/server/enshrouded_server.json'
+    --include='/enshrouded/game/server/savegame/'
+    --include='/enshrouded/game/server/backups/'
+    --exclude='/enshrouded/game/server/*'
+)
 log "[3/6] Mirroring $APPDATA_DIR ..."
 mirror "AppData mirror" \
     --exclude='_temp_trash/' --exclude='logs/' --exclude='transcodes/' \
     --exclude='/jellyfin/cache/' --exclude='/jellyfin/log/' \
+    "${GAME_SERVER_FILTERS[@]}" \
     "$APPDATA_DIR/" "$LATEST/AppData/"
 
 log "[4/6] Mirroring $HEIMR_DIR ..."
