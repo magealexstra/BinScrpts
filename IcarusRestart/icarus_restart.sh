@@ -159,7 +159,7 @@ ensure_current() {
 }
 
 if (( UPDATE_ONLY == 1 )); then
-    # A stopped or still-starting container is the nightly run's and Autoheal's business, not this one's.
+    # A stopped or still-starting container is the nightly run's business, not this one's.
     container_running || { echo "container $CONTAINER is not running; nothing to check"; exit 0; }
     [[ "$(sup_state icarus-server)" == "RUNNING" && "$(sup_state icarus-updater)" =~ ^(EXITED|STOPPED)$ ]] \
         || { echo "container $CONTAINER is starting or updating; nothing to check"; exit 0; }
