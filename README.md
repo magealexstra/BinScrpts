@@ -63,10 +63,17 @@ Restore: copy from `Backups/Latest/` (or a dated snapshot) back into place; for 
 Remove it once Lidarr can authenticate to qBittorrent with an API key.
 
 ### IcarusRestart (server)
-`icarus_restart.sh` - recreates the Icarus dedicated server container from its compose file once a night, unless players are connected. It asks the server for its player count with a Steam query: with players on it does nothing; when the server is empty, or does not answer at all, it runs `docker compose up -d --force-recreate` for that one service. The restart clears the memory and tick-rate drift of a long-running Unreal server, lets the image update the game, and applies anything staged in the compose file. Run at 05:00 by `icarus-restart.timer`. `--dry-run` reports without restarting. Requires `ICARUS_COMPOSE_FILE` in `.env`; `ICARUS_SERVICE`, `ICARUS_QUERY_HOST` and `ICARUS_QUERY_PORT` are optional. Install with:
+`icarus_restart.sh` - keeps the Icarus dedicated server container fresh and on Steam's current build, never while anyone is playing. It asks the server for its player count with a Steam query before it touches anything. Two modes:
 
-    sudo install -m 644 IcarusRestart/icarus-restart.service IcarusRestart/icarus-restart.timer /etc/systemd/system/
-    sudo systemctl daemon-reload && sudo systemctl enable --now icarus-restart.timer
+- No arguments, run at 02:00 by `icarus-restart.timer`: with players on it does nothing; when the server is empty, or does not answer at all, it runs `docker compose up -d --force-recreate` for that one service. The restart clears the memory and tick-rate drift of a long-running Unreal server, lets the image update the game, and applies anything staged in the compose file.
+- `--update-only`, run at half past every hour by `icarus-update.timer`: compares the installed build with Steam's public build (`api.steamcmd.net`) and, when they differ and the server is empty, runs the image's updater in place. It does nothing when the build is current, when the lookup fails, or while the container is starting.
+
+Both modes finish by checking the installed build. The image's updater can fail and leave the server running the old build while reporting healthy: steamcmd asks for the manifest of the installed build, and Steam answers 'Access Denied' for a build it has replaced. The script then moves `appmanifest_<appid>.acf` to the `_temp_trash` of the drive it is on and runs the updater again, which verifies the existing files and downloads only what changed. If the build is still stale after that it exits 1, so the systemd unit shows as failed.
+
+`--dry-run` reports without restarting or updating. Requires `ICARUS_COMPOSE_FILE` in `.env`. Optional: `ICARUS_SERVICE`, `ICARUS_CONTAINER`, `ICARUS_QUERY_HOST`, `ICARUS_QUERY_PORT`, `ICARUS_GAME_DIR` (host folder mounted at `/opt/icarus`), `ICARUS_STEAM_APP_ID`, `ICARUS_GAME_BRANCH`, `ICARUS_TRASH_DIR`, `ICARUS_UPDATE_WAIT_SECS`. Install with:
+
+    sudo install -m 644 IcarusRestart/icarus-restart.service IcarusRestart/icarus-restart.timer IcarusRestart/icarus-update.service IcarusRestart/icarus-update.timer /etc/systemd/system/
+    sudo systemctl daemon-reload && sudo systemctl enable --now icarus-restart.timer icarus-update.timer
 
 ## Configuration
 

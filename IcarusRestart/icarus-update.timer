@@ -1,0 +1,8 @@
+[Unit]
+Description=Hourly Icarus dedicated server build check (half past, skipped while players are connected)
+
+[Timer]
+OnCalendar=*-*-* *:30:00
+
+[Install]
+WantedBy=timers.target

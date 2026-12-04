@@ -1,0 +1,8 @@
+[Unit]
+Description=Update the Icarus dedicated server when Steam has a new build and nobody is playing
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/Heimr/Verdand/the_scriptorium/BinScrpts/IcarusRestart/icarus_restart.sh --update-only
